@@ -1,60 +1,33 @@
-workflows:
-  husk-trollstore-tipa:
-    name: Build Husk TIPA (TrollStore)
-    max_build_duration: 60
-    instance_type: mac_mini_m2
-    environment:
-      xcode: latest
-    scripts:
-      - name: Initialize submodules & inspect structure   # <-- Wajib 6 spasi di depan tanda '-'
-        script: |
-          git submodule update --init --recursive
-          ls -la scripts/ || true
-          ls -la src/app/ || true
-
-      - name: Build Java Framework (with Biometric Bypass)   # <-- Wajib 6 spasi
-        script: |
-          brew install openjdk@17 android-commandlinetools ldid
-          export HUSK_JDK="/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home"
-          export HUSK_D8=$(find /opt/homebrew/share/android-commandlinetools -name "d8.jar" -o -name "r8.jar" | head -n 1)
-
-          echo "HUSK_JDK=$HUSK_JDK"
-          echo "HUSK_D8=$HUSK_D8"
-
-          cd src/java-framework
-          chmod +x build.sh
-          ./build.sh
-          cd ../..
-
-          ls -la build/
-
-      - name: Build Unsigned iOS App   # <-- Wajib 6 spasi
-        script: |
-          cd src/app
-          if [ -f "project.yml" ]; then
-            brew install xcodegen
-            xcodegen generate
-          fi
-
-          xcodebuild -scheme Husk \
-            -sdk iphoneos \
-            -configuration Release \
-            CODE_SIGN_IDENTITY="" \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGNING_ALLOWED=NO \
-            CONFIGURATION_BUILD_DIR="$CM_BUILD_DIR/build_out"
-
-      - name: Bundle DEX, fake-sign with ldid & package as TIPA   # <-- Wajib 6 spasi
-        script: |
-          mkdir -p Payload
-          cp -r "$CM_BUILD_DIR/build_out"/*.app Payload/
-
-          for app in Payload/*.app; do
-            cp -f build/*.dex "$app/" || true
-            ldid -S "$app"
-          done
-
-          zip -r Husk.tipa Payload
-
-    artifacts:
-      - Husk.tipa   # <-- Wajib 6 spasi di depan tanda '-'
+{
+  "workflows": {
+    "husk-trollstore-tipa": {
+      "name": "Build Husk TIPA (TrollStore)",
+      "max_build_duration": 60,
+      "instance_type": "mac_mini_m2",
+      "environment": {
+        "xcode": "latest"
+      },
+      "scripts": [
+        {
+          "name": "Initialize submodules & inspect structure",
+          "script": "git submodule update --init --recursive && ls -la scripts/ src/app/ || true"
+        },
+        {
+          "name": "Build Java Framework (with Biometric Bypass)",
+          "script": "brew install openjdk@17 android-commandlinetools ldid\nexport HUSK_JDK=\"/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home\"\nexport HUSK_D8=$(find /opt/homebrew/share/android-commandlinetools -name \"d8.jar\" -o -name \"r8.jar\" | head -n 1)\necho \"HUSK_JDK=$HUSK_JDK\"\necho \"HUSK_D8=$HUSK_D8\"\ncd src/java-framework && chmod +x build.sh && ./build.sh && cd ../..\nls -la build/"
+        },
+        {
+          "name": "Build Unsigned iOS App",
+          "script": "cd src/app\nif [ -f \"project.yml\" ]; then brew install xcodegen && xcodegen generate; fi\nxcodebuild -scheme Husk -sdk iphoneos -configuration Release CODE_SIGN_IDENTITY=\"\" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO CONFIGURATION_BUILD_DIR=\"$CM_BUILD_DIR/build_out\""
+        },
+        {
+          "name": "Bundle DEX, fake-sign with ldid & package as TIPA",
+          "script": "mkdir -p Payload && cp -r \"$CM_BUILD_DIR/build_out\"/*.app Payload/\nfor app in Payload/*.app; do cp -f build/*.dex \"$app/\" || true; ldid -S \"$app\"; done\nzip -r Husk.tipa Payload"
+        }
+      ],
+      "artifacts": [
+        "Husk.tipa"
+      ]
+    }
+  }
+}
