@@ -6,7 +6,7 @@ import java.security.Signature;
 import javax.crypto.Cipher;
 import javax.crypto.Mac;
 
-public class FingerprintManager {
+public class FingerprintManager implements android.hardware.biometrics.BiometricAuthenticator, android.hardware.biometrics.BiometricFingerprintConstants {
 
     // 1. Konstruktor kosong eksplisit untuk ContextImpl & Activity
     public FingerprintManager() {
