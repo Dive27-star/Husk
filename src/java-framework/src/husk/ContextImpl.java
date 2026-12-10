@@ -118,6 +118,8 @@ public final class ContextImpl extends Context {
             synchronized (sServices) { Object s = sServices.get(name); if (s == null) { s = new PhoneLayoutInflater(getApplicationContext() != null ? getApplicationContext() : this); sServices.put(name, s); } return s; }
         }
         if (WINDOW_SERVICE.equals(name)) return new android.view.WindowManagerImpl(this);
+        if (FINGERPRINT_SERVICE.equals(name)) return new android.hardware.fingerprint.FingerprintManager();
+        if (BIOMETRIC_SERVICE.equals(name)) return new android.hardware.biometrics.BiometricManager();
         synchronized (sServices) {
             Object s = sServices.get(name);
             if (s != null) return s;
