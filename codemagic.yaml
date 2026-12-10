@@ -9,8 +9,8 @@
       },
       "scripts": [
         {
-          "name": "Install build dependencies (Java, Android tools, Rust, Meson, ldid)",
-          "script": "brew install openjdk@17 android-commandlinetools meson ninja pkg-config rust ldid\nchmod +x scripts/*.sh"
+          "name": "Install build dependencies & Metal Toolchain",
+          "script": "brew install openjdk@17 android-commandlinetools meson ninja pkg-config rust ldid\nxcodebuild -downloadComponent MetalToolchain\nchmod +x scripts/*.sh"
         },
         {
           "name": "Build Java Framework (with Biometric Bypass)",
