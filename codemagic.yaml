@@ -9,14 +9,28 @@ workflows:
       - name: Initialize submodules & inspect structure
         script: |
           git submodule update --init --recursive
-          ls -la
           ls -la scripts/ || true
-          ls -la src/ || true
+          ls -la src/app/ || true
 
-      - name: Install ldid & build unsigned app
+      - name: Build Java Framework (with Biometric Bypass)
         script: |
-          brew install ldid
+          brew install openjdk@17 android-commandlinetools ldid
+          export HUSK_JDK="/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home"
+          export HUSK_D8=$(find /opt/homebrew/share/android-commandlinetools -name "d8.jar" -o -name "r8.jar" | head -n 1)
 
+          echo "HUSK_JDK=$HUSK_JDK"
+          echo "HUSK_D8=$HUSK_D8"
+
+          cd src/java-framework
+          chmod +x build.sh
+          ./build.sh
+          cd ../..
+
+          ls -la build/
+
+      - name: Build Unsigned iOS App
+        script: |
+          cd src/app
           if [ -f "project.yml" ]; then
             brew install xcodegen
             xcodegen generate
@@ -31,13 +45,14 @@ workflows:
             CODE_SIGNING_ALLOWED=NO \
             CONFIGURATION_BUILD_DIR="$CM_BUILD_DIR/build_out"
 
-      - name: Fake-sign with ldid & package as TIPA
+      - name: Bundle DEX, fake-sign with ldid & package as TIPA
         script: |
           mkdir -p Payload
           cp -r "$CM_BUILD_DIR/build_out"/*.app Payload/
-          
-          # Berikan tanda tangan ad-hoc (fake-sign) dengan ldid agar kompatibel penuh dengan TrollStore
+
+          # Pastikan file .dex hasil build.sh masuk ke dalam bundel .app
           for app in Payload/*.app; do
+            cp -f build/*.dex "$app/" || true
             ldid -S "$app"
           done
 
