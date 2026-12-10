@@ -6,13 +6,13 @@ workflows:
     environment:
       xcode: latest
     scripts:
-      - name: Initialize submodules & inspect structure
+      - name: Initialize submodules & inspect structure   # <-- Wajib 6 spasi di depan tanda '-'
         script: |
           git submodule update --init --recursive
           ls -la scripts/ || true
           ls -la src/app/ || true
 
-      - name: Build Java Framework (with Biometric Bypass)
+      - name: Build Java Framework (with Biometric Bypass)   # <-- Wajib 6 spasi
         script: |
           brew install openjdk@17 android-commandlinetools ldid
           export HUSK_JDK="/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home"
@@ -28,7 +28,7 @@ workflows:
 
           ls -la build/
 
-      - name: Build Unsigned iOS App
+      - name: Build Unsigned iOS App   # <-- Wajib 6 spasi
         script: |
           cd src/app
           if [ -f "project.yml" ]; then
@@ -44,7 +44,7 @@ workflows:
             CODE_SIGNING_ALLOWED=NO \
             CONFIGURATION_BUILD_DIR="$CM_BUILD_DIR/build_out"
 
-      - name: Bundle DEX, fake-sign with ldid & package as TIPA
+      - name: Bundle DEX, fake-sign with ldid & package as TIPA   # <-- Wajib 6 spasi
         script: |
           mkdir -p Payload
           cp -r "$CM_BUILD_DIR/build_out"/*.app Payload/
@@ -57,4 +57,4 @@ workflows:
           zip -r Husk.tipa Payload
 
     artifacts:
-      - Husk.tipa
+      - Husk.tipa   # <-- Wajib 6 spasi di depan tanda '-'
