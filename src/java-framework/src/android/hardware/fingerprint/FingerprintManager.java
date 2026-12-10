@@ -8,6 +8,10 @@ import javax.crypto.Mac;
 
 public class FingerprintManager {
 
+    // 1. Konstruktor kosong eksplisit untuk ContextImpl & Activity
+    public FingerprintManager() {
+    }
+
     public static final class CryptoObject {
         private final Object mCrypto;
         public CryptoObject(Signature signature) { mCrypto = signature; }
@@ -30,4 +34,28 @@ public class FingerprintManager {
 
     public static abstract class AuthenticationCallback {
         public void onAuthenticationError(int errorCode, CharSequence errString) {}
-        public void onAuthenticationHelp(int helpCode, CharSequence
+        public void onAuthenticationHelp(int helpCode, CharSequence helpString) {}
+        public void onAuthenticationSucceeded(AuthenticationResult result) {}
+        public void onAuthenticationFailed() {}
+    }
+
+    // 2. Logika bypass aktif
+    public boolean isHardwareDetected() {
+        return true;
+    }
+
+    public boolean hasEnrolledFingerprints() {
+        return true;
+    }
+
+    public void authenticate(CryptoObject crypto, CancellationSignal cancel, int flags, AuthenticationCallback callback, Handler handler) {
+        if (callback != null) {
+            AuthenticationResult result = new AuthenticationResult(crypto);
+            if (handler != null) {
+                handler.post(() -> callback.onAuthenticationSucceeded(result));
+            } else {
+                callback.onAuthenticationSucceeded(result);
+            }
+        }
+    }
+}
