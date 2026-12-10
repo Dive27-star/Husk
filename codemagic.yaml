@@ -36,7 +36,6 @@ workflows:
             xcodegen generate
           fi
 
-          # Jalankan kompilasi tanpa sertifikat developer (unsigned)
           xcodebuild -scheme Husk \
             -sdk iphoneos \
             -configuration Release \
@@ -50,13 +49,11 @@ workflows:
           mkdir -p Payload
           cp -r "$CM_BUILD_DIR/build_out"/*.app Payload/
 
-          # Pastikan file .dex hasil build.sh masuk ke dalam bundel .app
           for app in Payload/*.app; do
             cp -f build/*.dex "$app/" || true
             ldid -S "$app"
           done
 
-          # Kemas langsung menjadi ekstensi .tipa
           zip -r Husk.tipa Payload
 
     artifacts:
