@@ -17,8 +17,8 @@
           "script": "export HUSK_JDK=\"/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home\"\nexport HUSK_D8=$(find /opt/homebrew/share/android-commandlinetools -name \"d8.jar\" -o -name \"r8.jar\" | head -n 1)\nrm -f src/java-framework/gen-src/android/hardware/biometrics/BiometricManager.java src/java-framework/gen-src/android/hardware/fingerprint/FingerprintManager.java\ncd src/java-framework && chmod +x build.sh && ./build.sh && cd ../..\nls -la build/"
         },
         {
-          "name": "Run Official Husk CI Build (QEMU, MoltenVK, Guest & TIPA)",
-          "script": "./scripts/ci_build.sh build/Husk.ipa\nls -lh build/Husk.tipa"
+          "name": "Patch ANGLE & Run Official Husk CI Build",
+          "script": "sed -i '' 's/-framework WebGPU//g; s/\"WebGPU\"//g; s/WebGPU//g' scripts/build_angle_ios.sh || true\n./scripts/ci_build.sh build/Husk.ipa\nls -lh build/Husk.tipa"
         }
       ],
       "artifacts": [
