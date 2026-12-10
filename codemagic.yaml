@@ -18,7 +18,7 @@
         },
         {
           "name": "Patch ANGLE WebKit Tree & Run Official Husk CI Build",
-          "script": "python3 -c 'p=\"scripts/build_angle_ios.sh\"; s=open(p).read(); s=s.replace(\"building ANGLE\", \"find third_party/gpu/webkit -maxdepth 6 -type f \\\\( -name \\\"*.gn\\\" -o -name \\\"*.gni\\\" -o -name \\\"*.pbxproj\\\" -o -name \\\"*.xcconfig\\\" -o -name \\\"*.py\\\" \\\\) -exec sed -i \\\"\\\" \\\"s/\\\\\\\"WebGPU\\\\\\\",//g; s/\\\\\\\"WebGPU\\\\\\\"//g; s/-framework WebGPU//g\\\" {} + || true\\necho \\\"building ANGLE\"); open(p,\"w\").write(s)'\n./scripts/ci_build.sh build/Husk.ipa\nls -lh build/Husk.tipa"
+          "script": "python3 -c 'p=\"scripts/build_angle_ios.sh\"; s=open(p).read(); patch=\"grep -rl WebGPU third_party/gpu/webkit | xargs sed -i \\\"\\\" \\\"s/\\\\\\\"WebGPU\\\\\\\",//g; s/\\\\\\\"WebGPU\\\\\\\"//g; s/-framework WebGPU//g\\\" || true\\n\"; open(p,\"w\").write(s.replace(\"==> building ANGLE\", patch+\"==> building ANGLE\", 1))'\nbash -n scripts/build_angle_ios.sh\n./scripts/ci_build.sh build/Husk.ipa\nls -lh build/Husk.tipa"
         }
       ],
       "artifacts": [
