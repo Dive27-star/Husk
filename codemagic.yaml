@@ -2,31 +2,27 @@
   "workflows": {
     "husk-trollstore-tipa": {
       "name": "Build Husk TIPA (TrollStore)",
-      "max_build_duration": 60,
+      "max_build_duration": 120,
       "instance_type": "mac_mini_m2",
       "environment": {
         "xcode": "latest"
       },
       "scripts": [
         {
-          "name": "Initialize submodules & inspect structure",
-          "script": "git submodule update --init --recursive && ls -la scripts/ src/app/ || true"
+          "name": "Install build dependencies (Java, Android tools, Rust, Meson, ldid)",
+          "script": "brew install openjdk@17 android-commandlinetools meson ninja pkg-config rust ldid\nchmod +x scripts/*.sh"
         },
         {
           "name": "Build Java Framework (with Biometric Bypass)",
-          "script": "brew install openjdk@17 android-commandlinetools ldid\nexport HUSK_JDK=\"/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home\"\nexport HUSK_D8=$(find /opt/homebrew/share/android-commandlinetools -name \"d8.jar\" -o -name \"r8.jar\" | head -n 1)\nrm -f src/java-framework/gen-src/android/hardware/biometrics/BiometricManager.java src/java-framework/gen-src/android/hardware/fingerprint/FingerprintManager.java\ncd src/java-framework && chmod +x build.sh && ./build.sh && cd ../..\nls -la build/"
+          "script": "export HUSK_JDK=\"/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home\"\nexport HUSK_D8=$(find /opt/homebrew/share/android-commandlinetools -name \"d8.jar\" -o -name \"r8.jar\" | head -n 1)\nrm -f src/java-framework/gen-src/android/hardware/biometrics/BiometricManager.java src/java-framework/gen-src/android/hardware/fingerprint/FingerprintManager.java\ncd src/java-framework && chmod +x build.sh && ./build.sh && cd ../..\nls -la build/"
         },
         {
-          "name": "Build Unsigned iOS App",
-          "script": "cd src/app\nif [ -f \"project.yml\" ]; then brew install xcodegen && xcodegen generate; fi\nxcodebuild -scheme Husk -sdk iphoneos -configuration Release CODE_SIGN_IDENTITY=\"\" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO CONFIGURATION_BUILD_DIR=\"$CM_BUILD_DIR/build_out\""
-        },
-        {
-          "name": "Bundle DEX, fake-sign with ldid & package as TIPA",
-          "script": "mkdir -p Payload && cp -r \"$CM_BUILD_DIR/build_out\"/*.app Payload/\nfor app in Payload/*.app; do cp -f build/*.dex \"$app/\" || true; ldid -S \"$app\"; done\nzip -r Husk.tipa Payload"
+          "name": "Run Official Husk CI Build (QEMU, MoltenVK, Guest & TIPA)",
+          "script": "./scripts/ci_build.sh build/Husk.ipa\nls -lh build/Husk.tipa"
         }
       ],
       "artifacts": [
-        "Husk.tipa"
+        "build/Husk.tipa"
       ]
     }
   }
