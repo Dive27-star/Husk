@@ -237,6 +237,8 @@ public class Activity extends ContextThemeWrapper implements Window.Callback, Ke
     public WindowManager getWindowManager() { return (WindowManager) getSystemService(WINDOW_SERVICE); }
     @Override public Object getSystemService(String name) {
         if (WINDOW_SERVICE.equals(name)) return new WindowManagerImpl(this);
+        if ("fingerprint".equals(name)) return new android.hardware.fingerprint.FingerprintManager();
+        if ("biometric".equals(name)) return new android.hardware.biometrics.BiometricManager();
         return super.getSystemService(name);
     }
     public final boolean requestWindowFeature(int f) { return getWindow().requestFeature(f); }
