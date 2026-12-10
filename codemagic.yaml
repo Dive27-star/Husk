@@ -1,0 +1,48 @@
+workflows:
+  husk-trollstore-tipa:
+    name: Build Husk TIPA (TrollStore)
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      xcode: latest
+    scripts:
+      - name: Initialize submodules & inspect structure
+        script: |
+          git submodule update --init --recursive
+          ls -la
+          ls -la scripts/ || true
+          ls -la src/ || true
+
+      - name: Install ldid & build unsigned app
+        script: |
+          brew install ldid
+
+          if [ -f "project.yml" ]; then
+            brew install xcodegen
+            xcodegen generate
+          fi
+
+          # Jalankan kompilasi tanpa sertifikat developer (unsigned)
+          xcodebuild -scheme Husk \
+            -sdk iphoneos \
+            -configuration Release \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            CONFIGURATION_BUILD_DIR="$CM_BUILD_DIR/build_out"
+
+      - name: Fake-sign with ldid & package as TIPA
+        script: |
+          mkdir -p Payload
+          cp -r "$CM_BUILD_DIR/build_out"/*.app Payload/
+          
+          # Berikan tanda tangan ad-hoc (fake-sign) dengan ldid agar kompatibel penuh dengan TrollStore
+          for app in Payload/*.app; do
+            ldid -S "$app"
+          done
+
+          # Kemas langsung menjadi ekstensi .tipa
+          zip -r Husk.tipa Payload
+
+    artifacts:
+      - Husk.tipa
