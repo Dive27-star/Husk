@@ -9,8 +9,8 @@
       },
       "scripts": [
         {
-          "name": "Install build dependencies & Metal Toolchain",
-          "script": "brew install openjdk@17 android-commandlinetools meson ninja pkg-config rust ldid\nxcodebuild -downloadComponent MetalToolchain\nchmod +x scripts/*.sh"
+          "name": "Install build dependencies, PyYAML & Metal Toolchain",
+          "script": "brew install openjdk@17 android-commandlinetools meson ninja pkg-config rust ldid\npython3 -m pip install pyyaml mako\nxcodebuild -downloadComponent MetalToolchain\nchmod +x scripts/*.sh"
         },
         {
           "name": "Create Initial WebGPU.framework Placeholder",
