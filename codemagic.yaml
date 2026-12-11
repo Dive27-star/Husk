@@ -9,8 +9,8 @@
       },
       "scripts": [
         {
-          "name": "Install build dependencies, PyYAML, Isolated Rust iOS Target & Metal Toolchain",
-          "script": "brew install openjdk@17 android-commandlinetools meson ninja pkg-config rustup-init ldid\nrm -rf /tmp/rustup /tmp/cargo\nexport RUSTUP_HOME=/tmp/rustup\nexport CARGO_HOME=/tmp/cargo\nRUSTUP_INIT_SKIP_PATH_CHECK=yes rustup-init -y --no-modify-path --default-toolchain stable --target aarch64-apple-ios\n/tmp/cargo/bin/rustup target add aarch64-apple-ios\n/tmp/cargo/bin/cargo --version\nfor py in python3 /Users/builder/.pyenv/shims/python3 /Users/builder/.pyenv/versions/*/bin/python3 /opt/homebrew/bin/python3*; do\n  [ -x \"$py\" ] && \"$py\" -m pip install --quiet pyyaml mako 2>/dev/null || true\ndone\nxcodebuild -downloadComponent MetalToolchain\nchmod +x scripts/*.sh"
+          "name": "Install build dependencies, PyYAML, Standalone Rust iOS Toolchain & Metal Toolchain",
+          "script": "brew install openjdk@17 android-commandlinetools meson ninja pkg-config ldid\nrm -rf /tmp/rustup /tmp/cargo\nexport RUSTUP_HOME=/tmp/rustup\nexport CARGO_HOME=/tmp/cargo\ncurl -fsSL https://static.rust-lang.org/rustup/dist/aarch64-apple-darwin/rustup-init -o /tmp/rustup-init\nchmod +x /tmp/rustup-init\n/tmp/rustup-init -y --no-modify-path --default-toolchain stable --target aarch64-apple-ios\n/tmp/cargo/bin/cargo --version\n/tmp/cargo/bin/rustc --target aarch64-apple-ios --version\nfor py in python3 /Users/builder/.pyenv/shims/python3 /Users/builder/.pyenv/versions/*/bin/python3 /opt/homebrew/bin/python3*; do\n  [ -x \"$py\" ] && \"$py\" -m pip install --quiet pyyaml mako 2>/dev/null || true\ndone\nxcodebuild -downloadComponent MetalToolchain\nchmod +x scripts/*.sh"
         },
         {
           "name": "Create WebGPU.framework Placeholder",
