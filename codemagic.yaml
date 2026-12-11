@@ -13,16 +13,16 @@
           "script": "brew install openjdk@17 android-commandlinetools meson ninja pkg-config rust ldid\nxcodebuild -downloadComponent MetalToolchain\nchmod +x scripts/*.sh"
         },
         {
-          "name": "Create Stub WebGPU.framework for iOS Linker",
-          "script": "SDKROOT=$(xcrun --sdk iphoneos --show-sdk-path)\nmkdir -p /tmp/stub_fw/WebGPU.framework\necho \"void _husk_webgpu_stub(void) {}\" > /tmp/stub_fw/stub.c\nxcrun --sdk iphoneos clang -arch arm64 -mios-version-min=15.5 -dynamiclib -install_name /System/Library/Frameworks/WebGPU.framework/WebGPU /tmp/stub_fw/stub.c -o /tmp/stub_fw/WebGPU.framework/WebGPU\nln -sf /tmp/stub_fw/WebGPU.framework \"$SDKROOT/System/Library/Frameworks/WebGPU.framework\" 2>/dev/null || sudo ln -sf /tmp/stub_fw/WebGPU.framework \"$SDKROOT/System/Library/Frameworks/WebGPU.framework\" || true"
+          "name": "Prepare Auto-Generator for WebGPU.framework Symbols",
+          "script": "cat << 'EOF' > /tmp/gen_webgpu_stub.py\nimport glob, re, subprocess\nsyms = set()\nfor h in glob.glob('third_party/gpu/webkit/**/webgpu*.h', recursive=True):\n    txt = open(h, errors='ignore').read()\n    syms.update(re.findall(r'\\b(wgpu[A-Za-z0-9_]+)\\s*\\(', txt))\nsdk = subprocess.check_output(['xcrun', '--sdk', 'iphoneos', '--show-sdk-path']).decode().strip()\nfw = f'{sdk}/System/Library/Frameworks/WebGPU.framework'\nsubprocess.run(['mkdir', '-p', fw], check=True)\nwith open('/tmp/webgpu_syms.c', 'w') as f:\n    f.write('void _husk_webgpu_stub(void) {}\\n')\n    for s in sorted(syms):\n        f.write(f'void {s}(void) {{}}\\n')\nsubprocess.run(['xcrun', '--sdk', 'iphoneos', 'clang', '-arch', 'arm64', '-mios-version-min=15.5', '-dynamiclib', '-install_name', '/System/Library/Frameworks/WebGPU.framework/WebGPU', '/tmp/webgpu_syms.c', '-o', f'{fw}/WebGPU'], check=True)\nprint(f'Generated {len(syms)} wgpu symbols into {fw}/WebGPU')\nEOF\nchmod +x /tmp/gen_webgpu_stub.py"
         },
         {
           "name": "Build Java Framework (with Biometric Bypass)",
           "script": "export HUSK_JDK=\"/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home\"\nexport HUSK_D8=$(find /opt/homebrew/share/android-commandlinetools -name \"d8.jar\" -o -name \"r8.jar\" | head -n 1)\nrm -f src/java-framework/gen-src/android/hardware/biometrics/BiometricManager.java src/java-framework/gen-src/android/hardware/fingerprint/FingerprintManager.java\ncd src/java-framework && chmod +x build.sh && ./build.sh && cd ../..\nls -la build/"
         },
         {
-          "name": "Run Official Husk CI Build (with Symbol Error Filter)",
-          "script": "if ! ./scripts/ci_build.sh build/Husk.ipa; then\n  echo \"=== UNDEFINED SYMBOLS IN ANGLE ===\"\n  grep -A 30 -E \"Undefined symbols|symbol\\(s\\) not found|error:\" build/logs/angle-build.log | tail -n 50 || true\n  exit 1\nfi\nls -lh build/Husk.tipa"
+          "name": "Run Official Husk CI Build (with WebGPU Stub Hook)",
+          "script": "python3 -c 'p=\"scripts/build_angle_ios.sh\"; s=open(p).read(); open(p,\"w\").write(s.replace(\"xcodebuild \", \"python3 /tmp/gen_webgpu_stub.py\\nxcodebuild \", 1))'\nbash -n scripts/build_angle_ios.sh\nif ! ./scripts/ci_build.sh build/Husk.ipa; then\n  echo \"=== LAST BUILD ERRORS ===\"\n  grep -A 25 -E \"Undefined symbols|symbol\\(s\\) not found|error:\" build/logs/angle-build.log | tail -n 50 || true\n  exit 1\nfi\nls -lh build/Husk.tipa"
         }
       ],
       "artifacts": [
