@@ -13,8 +13,8 @@
           "script": "brew install openjdk@17 android-commandlinetools meson ninja pkg-config rust ldid\nxcodebuild -downloadComponent MetalToolchain\nchmod +x scripts/*.sh"
         },
         {
-          "name": "Setup WebGPU Stripper Wrapper for clang++",
-          "script": "REAL_CLANGXX=$(xcrun --find clang++)\ncat << 'EOF' > /opt/homebrew/bin/clang++\n#!/bin/bash\nargs=()\nskip=0\nfor arg in \"$@\"; do\n  if [ $skip -eq 1 ]; then skip=0; continue; fi\n  if [ \"$arg\" = \"-framework\" ]; then prev=1; continue; fi\n  if [ \"${prev:-0}\" = \"1\" ]; then\n    prev=0\n    if [ \"$arg\" != \"WebGPU\" ]; then args+=(\"-framework\" \"$arg\"); fi\n    continue\n  fi\n  args+=(\"$arg\")\ndone\nexec /usr/bin/clang++ \"${args[@]}\"\nEOF\nchmod +x /opt/homebrew/bin/clang++"
+          "name": "Create Stub WebGPU.framework for iOS Linker",
+          "script": "SDKROOT=$(xcrun --sdk iphoneos --show-sdk-path)\nmkdir -p /tmp/stub_fw/WebGPU.framework\necho \"void _husk_webgpu_stub(void) {}\" > /tmp/stub_fw/stub.c\nxcrun --sdk iphoneos clang -arch arm64 -mios-version-min=15.5 -dynamiclib -install_name /System/Library/Frameworks/WebGPU.framework/WebGPU /tmp/stub_fw/stub.c -o /tmp/stub_fw/WebGPU.framework/WebGPU\nln -sf /tmp/stub_fw/WebGPU.framework \"$SDKROOT/System/Library/Frameworks/WebGPU.framework\" 2>/dev/null || sudo ln -sf /tmp/stub_fw/WebGPU.framework \"$SDKROOT/System/Library/Frameworks/WebGPU.framework\" || true\nls -la \"$SDKROOT/System/Library/Frameworks/WebGPU.framework\""
         },
         {
           "name": "Build Java Framework (with Biometric Bypass)",
