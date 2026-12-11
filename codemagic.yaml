@@ -22,7 +22,7 @@
         },
         {
           "name": "Run Official Husk CI Build (with WebGPU Stub Hook)",
-          "script": "python3 -c 'p=\"scripts/build_angle_ios.sh\"; s=open(p).read(); open(p,\"w\").write(s.replace(\"xcodebuild \", \"python3 /tmp/gen_webgpu_stub.py\\nxcodebuild \", 1))'\nbash -n scripts/build_angle_ios.sh\nif ! ./scripts/ci_build.sh build/Husk.ipa; then\n  echo \"=== LAST BUILD ERRORS ===\"\n  grep -A 25 -E \"Undefined symbols|symbol\\(s\\) not found|error:\" build/logs/angle-build.log | tail -n 50 || true\n  exit 1\nfi\nls -lh build/Husk.tipa"
+          "script": "python3 -c 'p=\"scripts/build_angle_ios.sh\"; lines=open(p).read().splitlines(); out=[]; [out.extend([\"python3 /tmp/gen_webgpu_stub.py\", l] if \"==> building ANGLE for iOS\" in l and not l.lstrip().startswith(\"#\") else [l]) for l in lines]; open(p,\"w\").write(\"\\n\".join(out)+\"\\n\")'\nbash -n scripts/build_angle_ios.sh\nif ! ./scripts/ci_build.sh build/Husk.ipa; then\n  echo \"=== LAST BUILD ERRORS ===\"\n  grep -A 25 -E \"Undefined symbols|symbol\\(s\\) not found|error:\" build/logs/angle-build.log | tail -n 50 || true\n  exit 1\nfi\nls -lh build/Husk.tipa"
         }
       ],
       "artifacts": [
