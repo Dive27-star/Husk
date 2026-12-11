@@ -13,12 +13,16 @@
           "script": "brew install openjdk@17 android-commandlinetools meson ninja pkg-config rust ldid\nxcodebuild -downloadComponent MetalToolchain\nchmod +x scripts/*.sh"
         },
         {
+          "name": "Setup WebGPU Stripper Wrapper for clang++",
+          "script": "REAL_CLANGXX=$(xcrun --find clang++)\ncat << 'EOF' > /opt/homebrew/bin/clang++\n#!/bin/bash\nargs=()\nskip=0\nfor arg in \"$@\"; do\n  if [ $skip -eq 1 ]; then skip=0; continue; fi\n  if [ \"$arg\" = \"-framework\" ]; then prev=1; continue; fi\n  if [ \"${prev:-0}\" = \"1\" ]; then\n    prev=0\n    if [ \"$arg\" != \"WebGPU\" ]; then args+=(\"-framework\" \"$arg\"); fi\n    continue\n  fi\n  args+=(\"$arg\")\ndone\nexec /usr/bin/clang++ \"${args[@]}\"\nEOF\nchmod +x /opt/homebrew/bin/clang++"
+        },
+        {
           "name": "Build Java Framework (with Biometric Bypass)",
           "script": "export HUSK_JDK=\"/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home\"\nexport HUSK_D8=$(find /opt/homebrew/share/android-commandlinetools -name \"d8.jar\" -o -name \"r8.jar\" | head -n 1)\nrm -f src/java-framework/gen-src/android/hardware/biometrics/BiometricManager.java src/java-framework/gen-src/android/hardware/fingerprint/FingerprintManager.java\ncd src/java-framework && chmod +x build.sh && ./build.sh && cd ../..\nls -la build/"
         },
         {
-          "name": "Patch ANGLE & Run Official Husk CI Build",
-          "script": "echo 'import os, glob\nfor f in glob.glob(\"third_party/gpu/webkit/**/*\", recursive=True):\n    if os.path.isfile(f):\n        try:\n            t = open(f, errors=\"ignore\").read()\n            if \"WebGPU\" in t:\n                t = t.replace(\"\\\"WebGPU\\\",\", \"\").replace(\"\\\"WebGPU\\\"\", \"\").replace(\"-framework WebGPU\", \"\")\n                open(f, \"w\").write(t)\n        except Exception:\n            pass\n' > /tmp/strip_webgpu.py\npython3 -c 'p=\"scripts/build_angle_ios.sh\"; s=open(p).read(); open(p,\"w\").write(s.replace(\"==> building ANGLE\", \"python3 /tmp/strip_webgpu.py\\necho \\\"==> building ANGLE\", 1))'\nbash -n scripts/build_angle_ios.sh\n./scripts/ci_build.sh build/Husk.ipa\nls -lh build/Husk.tipa"
+          "name": "Run Official Husk CI Build",
+          "script": "./scripts/ci_build.sh build/Husk.ipa\nls -lh build/Husk.tipa"
         }
       ],
       "artifacts": [
