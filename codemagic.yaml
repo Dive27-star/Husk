@@ -14,15 +14,15 @@
         },
         {
           "name": "Create Stub WebGPU.framework for iOS Linker",
-          "script": "SDKROOT=$(xcrun --sdk iphoneos --show-sdk-path)\nmkdir -p /tmp/stub_fw/WebGPU.framework\necho \"void _husk_webgpu_stub(void) {}\" > /tmp/stub_fw/stub.c\nxcrun --sdk iphoneos clang -arch arm64 -mios-version-min=15.5 -dynamiclib -install_name /System/Library/Frameworks/WebGPU.framework/WebGPU /tmp/stub_fw/stub.c -o /tmp/stub_fw/WebGPU.framework/WebGPU\nln -sf /tmp/stub_fw/WebGPU.framework \"$SDKROOT/System/Library/Frameworks/WebGPU.framework\" 2>/dev/null || sudo ln -sf /tmp/stub_fw/WebGPU.framework \"$SDKROOT/System/Library/Frameworks/WebGPU.framework\" || true\nls -la \"$SDKROOT/System/Library/Frameworks/WebGPU.framework\""
+          "script": "SDKROOT=$(xcrun --sdk iphoneos --show-sdk-path)\nmkdir -p /tmp/stub_fw/WebGPU.framework\necho \"void _husk_webgpu_stub(void) {}\" > /tmp/stub_fw/stub.c\nxcrun --sdk iphoneos clang -arch arm64 -mios-version-min=15.5 -dynamiclib -install_name /System/Library/Frameworks/WebGPU.framework/WebGPU /tmp/stub_fw/stub.c -o /tmp/stub_fw/WebGPU.framework/WebGPU\nln -sf /tmp/stub_fw/WebGPU.framework \"$SDKROOT/System/Library/Frameworks/WebGPU.framework\" 2>/dev/null || sudo ln -sf /tmp/stub_fw/WebGPU.framework \"$SDKROOT/System/Library/Frameworks/WebGPU.framework\" || true"
         },
         {
           "name": "Build Java Framework (with Biometric Bypass)",
           "script": "export HUSK_JDK=\"/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home\"\nexport HUSK_D8=$(find /opt/homebrew/share/android-commandlinetools -name \"d8.jar\" -o -name \"r8.jar\" | head -n 1)\nrm -f src/java-framework/gen-src/android/hardware/biometrics/BiometricManager.java src/java-framework/gen-src/android/hardware/fingerprint/FingerprintManager.java\ncd src/java-framework && chmod +x build.sh && ./build.sh && cd ../..\nls -la build/"
         },
         {
-          "name": "Run Official Husk CI Build",
-          "script": "./scripts/ci_build.sh build/Husk.ipa\nls -lh build/Husk.tipa"
+          "name": "Run Official Husk CI Build (with detailed ANGLE error log)",
+          "script": "if ! ./scripts/ci_build.sh build/Husk.ipa; then\n  echo \"=== ANGLE BUILD LOG TAIL ===\"\n  tail -n 60 build/logs/angle-build.log || true\n  exit 1\nfi\nls -lh build/Husk.tipa"
         }
       ],
       "artifacts": [
